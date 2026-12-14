@@ -156,27 +156,6 @@ HOME pauses the game and asks on the touch screen whether to quit: X quits,
 B goes back to the game. The HOME Menu itself isn't offered while the game
 runs.
 
-## Stop 'n' Swop
-
-The six mystery eggs and the Ice Key, which the N64 game kept locked away,
-can be collected from the start: no sandcastle codes needed.
-
-| Item | Where |
-|---|---|
-| Yellow egg | Nabnut's house in winter, Click Clock Wood |
-| Red egg | The Captain's cabin, Rusty Bucket Bay |
-| Green egg | The bathroom, Mad Monster Mansion |
-| Blue egg | Behind a door in Gobi's Valley |
-| Pink egg | Sharkfood Island, Treasure Trove Cove |
-| Cyan egg | The cellar, Mad Monster Mansion |
-| Ice Key | Wozza's cave, Freezeezy Peak |
-
-They're kept in the game's own save, shared by its three files, and
-[Banjo-Tooie for the 3DS](https://github.com/oneup03/Tooie3D) reads them from
-there: the blue and pink eggs and the Ice Key you've collected here are yours
-there too. The game modes keep their own rules for these items, and Tooie
-reads only the original game's save.
-
 ## Stereo 3D
 
 The console's 3D slider turns the 3D on and sets how strong it is; with
@@ -285,6 +264,27 @@ so the touch buttons suit it best.
 In a game mode, Exit to Lair stays off and isn't listed: it returns to the
 original game's lair entrances, which the game modes rework. It stays on for
 the game itself if you turned it on.
+
+### Stop 'n' Swop
+
+The six mystery eggs and the Ice Key, which the N64 game kept locked away,
+can be collected from the start: no sandcastle codes needed.
+
+| Item | Where |
+|---|---|
+| Yellow egg | Nabnut's house in winter, Click Clock Wood |
+| Red egg | The Captain's cabin, Rusty Bucket Bay |
+| Green egg | The bathroom, Mad Monster Mansion |
+| Blue egg | Behind a door in Gobi's Valley |
+| Pink egg | Sharkfood Island, Treasure Trove Cove |
+| Cyan egg | The cellar, Mad Monster Mansion |
+| Ice Key | Wozza's cave, Freezeezy Peak |
+
+They're kept in the game's own save, shared by its three files, and
+[Banjo-Tooie for the 3DS](https://github.com/oneup03/Tooie3D) reads them from
+there: the blue and pink eggs and the Ice Key you've collected here are yours
+there too. The game modes keep their own rules for these items, and Tooie
+reads only the original game's save.
 
 ### Languages
 
