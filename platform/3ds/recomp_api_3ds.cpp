@@ -28,6 +28,7 @@ extern "C" {
 namespace recomp3ds {
     void input_get_right_stick(float* x, float* y);   // input_hid.cpp
     void input_set_cstick_buttons(bool on);
+    std::string settings_game_mode();                 // settings_menu.cpp: the game mode picked at the start, "" for the game
 }
 
 namespace {
@@ -57,6 +58,7 @@ int g_bk_first_person_invert = 2;       // Invert Y: the original game's
 int g_bk_fly_swim_invert = 2;           // Invert Y: the original game's
 int g_bk_bgm_volume = 100;              // percent
 int g_bk_particles = 0;                 // 0 full, 1 half, 2 quarter (an Old 3DS starts at quarter)
+int g_bk_low_models = 0;                // 0 full, 1 low (an Old 3DS starts at low)
 
 extern "C" void recomp_update_inputs(uint8_t* rdram, recomp_context* ctx) {
     (void)rdram; (void)ctx;
@@ -194,6 +196,44 @@ extern "C" void recomp_get_particle_divisor(uint8_t* rdram, recomp_context* ctx)
     (void)rdram;
     const int level = g_bk_particles < 0 ? 0 : g_bk_particles > 2 ? 2 : g_bk_particles;
     _return<s32>(ctx, 1 << level);
+}
+
+// patches/stop_n_swop_patches.c: the Stop 'n' Swop items need no codes, but
+// in the game modes (picked before the game starts, for the session).
+extern "C" void recomp_get_stop_n_swop_unlocked(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    static const bool unlocked = recomp3ds::settings_game_mode().empty();
+    _return<s32>(ctx, unlocked ? 1 : 0);
+}
+
+// patches/lod_patches.c: the Models row at Low.
+extern "C" void recomp_get_low_models(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    _return<s32>(ctx, g_bk_low_models != 0 ? 1 : 0);
+}
+
+// patches/picture_patches.c: the photo's or puzzle's image is freed, and so is
+// its texture.
+extern "C" void recomp_release_image(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    rt64_3ds::release_image((uint32_t)_arg<0, PTR(void)>(rdram, ctx) & 0x7FFFFF);
+}
+
+static bool on_new_3ds() {
+    static const bool new_3ds = [] { bool n = false; APT_CheckNew3DS(&n); return n; }();
+    return new_3ds;
+}
+
+// patches/culling_patches.c: the room the eyes need at the sides in 3D. None
+// on an Old 3DS: at a 3D depth of 300 it drew 12% more of the level, up to 35%
+// (1% at 50), for strips at one eye's edge.
+extern "C" void recomp_get_stereo_separation(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    _return<float>(ctx, on_new_3ds() ? rt64_3ds::stereo_separation() : 0.0f);
+}
+extern "C" void recomp_get_stereo_near_reach(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    _return<float>(ctx, on_new_3ds() ? rt64_3ds::stereo_near_reach() : 0.0f);
 }
 
 extern "C" void recomp_get_jinjo_saving_enabled(uint8_t* rdram, recomp_context* ctx) {

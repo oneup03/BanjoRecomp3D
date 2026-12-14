@@ -114,6 +114,7 @@ const char* const kSavingNames[] = { "Off", "Notes", "Jinjos", "Both" };
 const char* const kInvertNames[] = { "None", "X", "Y", "Both" };
 const char* const kOffOnNames[] = { "Off", "On" };
 const char* const kParticleNames[] = { "Full", "Half", "Quarter" };
+const char* const kModelNames[] = { "Full", "Low" };
 // The desktop's options on the 3DS menu's pages, with the desktop's defaults.
 const MenuOption kOptions[] = {
     // The game turns the C-Stick's C buttons off itself while the analog
@@ -131,6 +132,9 @@ const MenuOption kOptions[] = {
     // each particle is a draw of its own, which an Old 3DS can't afford by
     // the hundred.
     { "particles", "Particles", 0, 2, &g_bk_particles, kParticleNames, nullptr, PageGame },
+    // Low: every model but the levels' own at the simplest of its levels of
+    // detail, whatever the distance (patches/lod_patches.c).
+    { "models", "Models", 0, 1, &g_bk_low_models, kModelNames, nullptr, PageGame },
 };
 
 // Built-in mods left out of the game modes (and off their Mods page): Exit
@@ -168,6 +172,8 @@ const MenuDefault kDefaults[] = {
     { "frame_cap", 2 },
     // A quarter of the particles on an Old 3DS (the row above).
     { "particles", 2, MenuDefault::Old3dsOnly },
+    // The simplest models on an Old 3DS (the Models row).
+    { "models", 1, MenuDefault::Old3dsOnly },
 };
 
 RspUcodeFunc* get_rsp_microcode(const OSTask* task) {
@@ -206,6 +212,7 @@ constexpr uint32_t PROJECTION_HUD_FIRST = 0x1003;     // press start .. the end
 constexpr uint32_t PROJECTION_HUD_LAST = 0x1008;
 constexpr uint32_t PROJECTION_PILLARBOX = 0x1009;
 constexpr uint32_t PROJECTION_DIALOG_BUBBLE = 0x100A;
+constexpr uint32_t PROJECTION_LENS_FLARE = 0x100B;    // the sun's lens flare, flat (the 3DS build's own)
 constexpr uint32_t PROJECTION_PORTRAIT_FIRST = 0x1100;
 constexpr uint32_t PROJECTION_PORTRAIT_LAST = 0x11FF;
 
@@ -223,6 +230,7 @@ const rt64_3ds::StereoRule bk_stereo_rules[] = {
     { PROJECTION_HUD_FIRST,      PROJECTION_HUD_LAST,       ProjKind::Any,         StereoClass::Hud },
     { PROJECTION_PILLARBOX,      PROJECTION_PILLARBOX,      ProjKind::Any,         StereoClass::Hud },
     { PROJECTION_DIALOG_BUBBLE,  PROJECTION_DIALOG_BUBBLE,  ProjKind::Perspective, StereoClass::HudBubble },
+    { PROJECTION_LENS_FLARE,     PROJECTION_LENS_FLARE,     ProjKind::Perspective, StereoClass::None },
     { PROJECTION_PORTRAIT_FIRST, PROJECTION_PORTRAIT_LAST,  ProjKind::Any,         StereoClass::Hud },
 };
 
@@ -267,6 +275,9 @@ int main(int argc, char** argv) {
 
     recomp3ds::GameDesc desc{};
     desc.game_id = u8"BK";
+    // The ROM's header: US ("NBKE") v1.0. The US v1.1 has the same code.
+    desc.rom_code = "NBKE";
+    desc.rom_version = 0;
     // The desktop's version (src/main/main.cpp): mods check it.
     recomp::Version::from_string("1.0.2", desc.project_version);
     desc.mods_not_in_game_modes = kModsNotInGameModes;
@@ -284,15 +295,16 @@ int main(int argc, char** argv) {
     // peaked at 30.3 MB of a 37.6 MB heap with a 2 MB stream cache in the
     // 64 MB mode): the CIA asks for the 80 MB mode (CMakeLists.txt; 96 MB
     // crashed the HOME Menu), whose heap (about 53 MB) holds it, and the
-    // heap test (rom_room_mb, the measured rest)
-    // decides. A .3dsx in the Homebrew Launcher's 64 MB streams it. The
+    // heap test decides: rom_room_mb, the measured rest, less the list
+    // reader's 8 MB, which the library counts itself (RenderDesc::read_room).
+    // A .3dsx in the Homebrew Launcher's 64 MB streams it. The
     // cache is what that heap can spare with room to grow. A level load
     // reads its data once (whole minutes pass without a read), so a bigger
     // cache only saves the revisits. A game mode's 64 MB ROM is streamed
     // on both consoles through the same cache.
     desc.rom_new3ds = recomp3ds::GameDesc::RomPlace::Memory;
     desc.rom_old3ds = recomp3ds::GameDesc::RomPlace::Auto;
-    desc.rom_room_mb = 13;
+    desc.rom_room_mb = 5;
     desc.rom_cache_mb = 4;
     desc.entry = recomp::GameEntry{
         .rom_hash = 0x1B67585D56E07F8CULL,
@@ -334,6 +346,12 @@ int main(int argc, char** argv) {
     // at gFramebufferWidth - 1, and only a rectangle reaching the frame's
     // edge is stretched across the wide screen.
     desc.render.fix_rect_lr = true;
+    // The ending's photos and the picture puzzles clear the depth after their
+    // background and draw the picture over it.
+    desc.render.mid_frame_depth_clear = true;
+    // The text is point sampled, and 216 rows on the screen's 240 drew some
+    // of its rows and columns twice.
+    desc.render.smooth_scaled_text = true;
     desc.render.hud_k_persp = 1.5455f;     // the desktop's perspective HUD shift for Banjo
     // The counters on the touch screen (patches/hud_screen_patches.c marks
     // them; the timers stay on top), the Game page's HUD row choosing.

@@ -4,6 +4,9 @@
 #include "core1/core1.h"
 #include "core1/vimgr.h"
 #include "functions.h"
+#ifdef BK_3DS
+#include "patch_helpers.h"
+#endif
 
 extern f32 sViewportPosition[3];
 extern f32 sViewportFrustumPlanes[4][4];
@@ -15,6 +18,11 @@ void animMtxList_setBoned(AnimMtxList **this_ptr, BKAnimationList *anim_list, Bo
 extern s32 cur_model_would_have_been_culled_in_demo;
 bool recomp_in_demo_playback_game_mode();
 void recomp_setup_marker_skinning(ActorMarker *marker);
+
+#ifdef BK_3DS
+// How far out the side planes are moved for the eyes in stereo 3D (viewport_update).
+static f32 bk3ds_side_out = 0.0f;
+#endif
 
 int frustum_checks_enabled = TRUE;
 void set_frustum_checks_enabled(int enabled) {
@@ -140,6 +148,13 @@ RECOMP_PATCH bool viewport_func_8024DB50(f32 pos[3], f32 distance) {
     delta[2] = pos[2] - sViewportPosition[2];
 
     for(i = 0; i < 4; i++) {
+#ifdef BK_3DS
+        // @recomp 3DS: the side planes (the first two) as viewport_update has them.
+        if(distance + (i < 2 ? bk3ds_side_out : 0.0f) <= ml_vec3f_dot_product(delta, sViewportFrustumPlanes[i])) {
+            return FALSE;
+        }
+        continue;
+#endif
         if(distance <= ml_vec3f_dot_product(delta, sViewportFrustumPlanes[i])) {
             return FALSE;
         }
@@ -250,12 +265,31 @@ extern MtxF sViewportMatrix;
 // side frustum planes were built for (the renderer widens the projection).
 #define BK3DS_FRUSTUM_WIDEN 1.25f
 
+// The eyes in stereo 3D (rt64_3ds::stereo_separation and stereo_near_reach, a fraction of the half width, and that times
+// the projection's w).
+DECLARE_FUNC(f32, recomp_get_stereo_separation);
+DECLARE_FUNC(f32, recomp_get_stereo_near_reach);
+
+// The projection's w is half the distance along the view (viewport_setRenderViewportAndPerspectiveMatrix).
+#define BK3DS_DISTANCE_PER_W 2.0f
+
 // @recomp 3DS: the original frustum update with the side planes widened to
 // the screen, so the original culling can stay on: drawing everything, as
 // the desktop does, costs the console too much.
+// In stereo 3D the side planes are also moved for the eyes: each shifts what is farther than the convergence by up to
+// the separation, so the view is that much wider, and what is nearer the other way, by more the nearer it is, so the
+// planes are that much further out. Without it one eye lost pieces of the level at its edge. Not in the demos, whose
+// play depends on what is culled.
 RECOMP_PATCH void viewport_update(void) {
-    func_80256E24(sViewportFrustumPlanes[0], sViewportRotation[0], sViewportRotation[1], -89.21774f, 0.0f, 45.168514251708984f * BK3DS_FRUSTUM_WIDEN);
-    func_80256E24(sViewportFrustumPlanes[1], sViewportRotation[0], sViewportRotation[1], 89.21774f, 0.0f, 45.168514251708984f * BK3DS_FRUSTUM_WIDEN);
+    f32 side_x = 89.21774f;
+    f32 side_z = 45.168514251708984f * BK3DS_FRUSTUM_WIDEN;
+    bk3ds_side_out = 0.0f;
+    if (!recomp_in_demo_playback_game_mode()) {
+        bk3ds_side_out = recomp_get_stereo_near_reach() * BK3DS_DISTANCE_PER_W * side_z / gu_sqrtf(side_x * side_x + side_z * side_z);
+        side_z *= 1.0f + recomp_get_stereo_separation();
+    }
+    func_80256E24(sViewportFrustumPlanes[0], sViewportRotation[0], sViewportRotation[1], -side_x, 0.0f, side_z);
+    func_80256E24(sViewportFrustumPlanes[1], sViewportRotation[0], sViewportRotation[1], side_x, 0.0f, side_z);
     func_80256E24(sViewportFrustumPlanes[2], sViewportRotation[0], sViewportRotation[1], 0.0f, 93.9692611694336f, 34.20201110839844f);
     func_80256E24(sViewportFrustumPlanes[3], sViewportRotation[0], sViewportRotation[1], 0.0f, -93.9692611694336f, 34.20201110839844f);
 
@@ -264,8 +298,8 @@ RECOMP_PATCH void viewport_update(void) {
     ml_vec3f_normalize(sViewportFrustumPlanes[2]);
     ml_vec3f_normalize(sViewportFrustumPlanes[3]);
 
-    sViewportFrustumPlanes[0][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[0][0] + sViewportPosition[1]*sViewportFrustumPlanes[0][1] + sViewportPosition[2]*sViewportFrustumPlanes[0][2]);
-    sViewportFrustumPlanes[1][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[1][0] + sViewportPosition[1]*sViewportFrustumPlanes[1][1] + sViewportPosition[2]*sViewportFrustumPlanes[1][2]);
+    sViewportFrustumPlanes[0][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[0][0] + sViewportPosition[1]*sViewportFrustumPlanes[0][1] + sViewportPosition[2]*sViewportFrustumPlanes[0][2]) - bk3ds_side_out;
+    sViewportFrustumPlanes[1][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[1][0] + sViewportPosition[1]*sViewportFrustumPlanes[1][1] + sViewportPosition[2]*sViewportFrustumPlanes[1][2]) - bk3ds_side_out;
     sViewportFrustumPlanes[2][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[2][0] + sViewportPosition[1]*sViewportFrustumPlanes[2][1] + sViewportPosition[2]*sViewportFrustumPlanes[2][2]);
     sViewportFrustumPlanes[3][3] = -(sViewportPosition[0]*sViewportFrustumPlanes[3][0] + sViewportPosition[1]*sViewportFrustumPlanes[3][1] + sViewportPosition[2]*sViewportFrustumPlanes[3][2]);
 

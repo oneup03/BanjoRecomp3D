@@ -140,6 +140,14 @@ RECOMP_PATCH void func_80350818(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
                 spC4[0] = sp90[0] - temp_s1->unk4[0];
                 spC4[1] = sp90[1] - temp_s1->unk4[1];
                 spC4[2] = sp90[2] - temp_s1->unk4[2];
+#ifdef BK_3DS
+                // @recomp 3DS: the same camera under a projection ID of its own. The flare is flat sprites a short way
+                // ahead, over everything; as part of the world they hung far out of the screen in stereo 3D, the sun
+                // being at infinity. They are on the screen's plane instead (main_3ds.cpp).
+                s32 prev_perspective_projection_transform = cur_perspective_projection_transform_id;
+                cur_perspective_projection_transform_id = PROJECTION_LENS_FLARE_TRANSFORM_ID;
+                viewport_setRenderViewportAndPerspectiveMatrix(gfx, mtx);
+#endif
                 for (i = 0; temp_s2->unk4[i].unk0 != 0.0f; i++) {
                     spB8[0] = (spDC[0] + temp_s1->unk4[0]) + (temp_s2->unk4[i].unk0 * spC4[0]);
                     spB8[1] = (spDC[1] + temp_s1->unk4[1]) + (temp_s2->unk4[i].unk0 * spC4[1]);
@@ -161,6 +169,10 @@ RECOMP_PATCH void func_80350818(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
                     cur_drawn_model_transform_id = 0;
                     cur_drawn_model_skip_interpolation = FALSE;
                 }
+#ifdef BK_3DS
+                cur_perspective_projection_transform_id = prev_perspective_projection_transform;
+                viewport_setRenderViewportAndPerspectiveMatrix(gfx, mtx);
+#endif
             }
         }
     }

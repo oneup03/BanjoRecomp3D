@@ -205,3 +205,33 @@ RECOMP_PATCH Actor *func_802DEC00(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx
     chBottlesBonus_func_802DD158(gfx, mtx);
     return this;
 }
+
+#ifdef BK_3DS
+#include "patch_helpers.h"
+
+DECLARE_FUNC(void, recomp_release_image, void *);
+
+extern s16 *D_80382450;
+extern void *D_80382454;
+extern void chBottlesBonus_func_802DEA8C(s32 arg0, s32 arg1);
+extern void func_802DF11C(s32 arg0, s32 arg1);
+
+// @recomp 3DS: the image a photo or puzzle is drawn into, freed as its mode ends: the renderer gives back the video
+// memory of its texture too, once no other photo follows.
+RECOMP_PATCH void func_8030C204(void) {
+    if (D_80382454) {
+        recomp_release_image(D_80382450);
+        free(D_80382454);
+        D_80382454 = NULL;
+    }
+
+    switch (getGameMode()) {
+        case GAME_MODE_8_BOTTLES_BONUS:
+            chBottlesBonus_func_802DEA8C(0, 0);
+            break;
+        case GAME_MODE_A_SNS_PICTURE:
+            func_802DF11C(0, 0);
+            break;
+    }
+}
+#endif

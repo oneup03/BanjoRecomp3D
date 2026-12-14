@@ -26,10 +26,14 @@ Download the latest build from the
 
 ![QR code for FBI: the latest CIA](https://github.com/oneup03/BanjoRecomp3D/releases/download/rolling/BanjoRecompiled3D-3ds-QR.png)
 
-Both need your own ROM: the US 1.0 version of Banjo-Kazooie in .z64 format
-(the file the desktop version asks for), at `sdmc:/3ds/BanjoRecomp/BK.z64`.
-The game checks the ROM's hash at start: if it's another version or
-damaged, it says so and leaves the file where it is.
+Both need your own ROM: the US 1.0 version of Banjo-Kazooie (the file the
+desktop version asks for), at `sdmc:/3ds/BanjoRecomp/BK.z64`. If there's no
+`BK.z64`, the game looks for the ROM under any name in its own folder, the
+folders in it, `sdmc:/3ds/` and the SD card's root, and moves it into place.
+A .v64 or .n64 ROM is converted to .z64. If it still can't start, the touch
+screen says why: another version (US 1.1 won't do), an archive that needs
+extracting, or a damaged or patched file. The game modes' ROMs are separate:
+they're made on a PC and go in `mods/` (see Game modes).
 
 Sound needs nothing more: the game brings its own DSP firmware, OpenDSP
 (BSD 2-Clause, Copyright (c) 2026 Cellenseres; its licence is
@@ -121,8 +125,8 @@ brightness.
 
 SELECT opens the settings on the bottom screen; changes are kept in
 `settings.ini`. Some built-in mods add buttons on the touch screen while
-they're on: see Mods. The Game page also holds Audio and Particles (see
-Performance), Music volume and Note & Jinjo saving: Both by default, as on
+they're on: see Mods. The Game page also holds Audio, Particles and Models
+(see Performance), Music volume and Note & Jinjo saving: Both by default, as on
 the desktop, so notes and jinjos you collect stay collected when you leave
 a world or lose a life; Off is the original game's rule. A change to it
 applies the next time you enter or leave a world.
@@ -152,6 +156,27 @@ HOME pauses the game and asks on the touch screen whether to quit: X quits,
 B goes back to the game. The HOME Menu itself isn't offered while the game
 runs.
 
+## Stop 'n' Swop
+
+The six mystery eggs and the Ice Key, which the N64 game kept locked away,
+can be collected from the start: no sandcastle codes needed.
+
+| Item | Where |
+|---|---|
+| Yellow egg | Nabnut's house in winter, Click Clock Wood |
+| Red egg | The Captain's cabin, Rusty Bucket Bay |
+| Green egg | The bathroom, Mad Monster Mansion |
+| Blue egg | Behind a door in Gobi's Valley |
+| Pink egg | Sharkfood Island, Treasure Trove Cove |
+| Cyan egg | The cellar, Mad Monster Mansion |
+| Ice Key | Wozza's cave, Freezeezy Peak |
+
+They're kept in the game's own save, shared by its three files, and
+[Banjo-Tooie for the 3DS](https://github.com/oneup03/Tooie3D) reads them from
+there: the blue and pink eggs and the Ice Key you've collected here are yours
+there too. The game modes keep their own rules for these items, and Tooie
+reads only the original game's save.
+
 ## Stereo 3D
 
 The console's 3D slider turns the 3D on and sets how strong it is; with
@@ -159,12 +184,13 @@ the slider down the game draws one image. The settings' 3D page tunes it:
 
 | Setting | What it does |
 |---|---|
-| 3D depth | The separation between the eyes at the top of the slider (default 50). Raise it for more depth, lower it if the image is hard to focus. |
+| 3D depth | The separation between the eyes at the top of the slider (default 50, up to 300). Raise it for more depth, lower it if the image is hard to focus. |
 | Convergence | How far into the scene the screen's plane sits (default 10.0): things nearer than it come out of the screen, things beyond it go in. |
 | HUD depth | Where the HUD, menus and text sit (50 is on the screen's plane; higher brings them out of the screen, lower pushes them in). |
 | Auto convergence | On by default: when something comes close to the camera (a wall, Banjo in a close-up, a cutscene's speaker), the screen's plane moves nearer so it doesn't pop out too far. Convergence stays the farthest it goes. |
 | Comfort target | How far out of the screen Auto convergence lets near things come (0 by default; higher for more pop-out, lower to keep everything behind the screen). |
 | Ghost reduction: contrast, Ghost black floor | Ease ghosting (a faint double image of high-contrast edges on some screens) by softening contrast and lifting blacks. Off by default (100% and 0%). |
+| 2D at 800 px | Off by default. With the 3D slider down, the top screen shows the game at 800x240, twice the detail across. Raising the slider switches back to 3D. Not on the original 2DS, whose screen can't. |
 
 ## Performance
 
@@ -181,8 +207,8 @@ running the .3dsx: the CIA asks an Old 3DS for 80 MB, enough to hold the
 16 MB ROM in memory. The .3dsx gets only the Homebrew Launcher's 64 MB, so
 it reads the ROM from the SD card as it needs it, and loads take a little
 longer; play itself isn't slowed by the reads. It starts at the game's own
-frame rate, as it can't afford the frames in between, with particles at
-Quarter and Audio at Low priority.
+frame rate, as it can't afford the frames in between, with Particles at
+Quarter, Models at Low and Audio at Low priority.
 
 The Game page's **Audio** row sets how the sound shares the processor with
 the game. High priority, the New 3DS's default, interrupts the game whenever
@@ -192,7 +218,10 @@ music can run a little slow or crackle. Off turns the sound off.
 
 To make it run on the 3DS, this build keeps a few things the desktop build
 turns off. The game's own culling stays on and far objects use their
-low-detail models, as on the N64. The Game page's **Particles** row (Full,
+low-detail models, as on the N64. The Game page's **Models**
+row sets how: Full (the New 3DS's default) goes by distance, but keeps Banjo
+himself at his most detailed; Low (the Old 3DS's default) draws every
+character and object with its simplest model, near or far. The Game page's **Particles** row (Full,
 Half, Quarter) thins the sparkles, dust and smoke: each particle costs a
 draw (a jiggy's sparkles were 225 of one frame's 360 draws), which an Old
 3DS can't afford by the hundred. Half divides every burst by two and halves

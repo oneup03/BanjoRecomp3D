@@ -21,5 +21,7 @@ extern int g_bk_fly_swim_invert;
 extern int g_bk_bgm_volume;
 // Particles: 0 full, 1 half, 2 quarter (the divisor is 1 << value).
 extern int g_bk_particles;
+// Models: 0 full (by distance, Banjo at his most detailed), 1 low.
+extern int g_bk_low_models;
 
 #endif

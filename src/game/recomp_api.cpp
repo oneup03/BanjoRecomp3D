@@ -222,6 +222,30 @@ extern "C" void recomp_get_hud_on_bottom(uint8_t* rdram, recomp_context* ctx) {
     _return<s32>(ctx, 0);
 }
 
+// The Stop 'n' Swop items need no sandcastle codes only on the 3DS
+// (patches/stop_n_swop_patches.c).
+extern "C" void recomp_get_stop_n_swop_unlocked(uint8_t* rdram, recomp_context* ctx) {
+    _return<s32>(ctx, 0);
+}
+
+// The 3DS build's stereo 3D (patches/culling_patches.c): never asked for here.
+extern "C" void recomp_get_stereo_separation(uint8_t* rdram, recomp_context* ctx) {
+    _return<float>(ctx, 0.0f);
+}
+extern "C" void recomp_get_stereo_near_reach(uint8_t* rdram, recomp_context* ctx) {
+    _return<float>(ctx, 0.0f);
+}
+
+// The 3DS renderer's textures of the photos and puzzles (patches/picture_patches.c); nothing to do here.
+extern "C" void recomp_release_image(uint8_t* rdram, recomp_context* ctx) {
+}
+
+// Every model is at its most detailed here; the Models setting is the 3DS's
+// (patches/lod_patches.c).
+extern "C" void recomp_get_low_models(uint8_t* rdram, recomp_context* ctx) {
+    _return<s32>(ctx, 0);
+}
+
 extern "C" void recomp_get_right_analog_inputs(uint8_t* rdram, recomp_context* ctx) {
     float* x_out = _arg<0, float*>(rdram, ctx);
     float* y_out = _arg<1, float*>(rdram, ctx);
