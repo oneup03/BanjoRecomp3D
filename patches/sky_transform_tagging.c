@@ -54,6 +54,10 @@ extern struct {
 
 extern s32 D_803725A8[4];
 
+#ifdef BK_3DS
+void bk3ds_cutoff_frame(Gfx **gfx);
+#endif
+
 // @recomp Patched to tag the skybox projection and skybox models.
 RECOMP_PATCH void sky_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx){
     int i;
@@ -61,6 +65,10 @@ RECOMP_PATCH void sky_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx){
     f32 rotation[3];
     BKModelBin *iAsset;
 
+#ifdef BK_3DS
+    // @recomp 3DS: the frame's level cut-off and its fade (culling_patches.c).
+    bk3ds_cutoff_frame(gfx);
+#endif
     viewport_setNearAndFar(5.0f, 15000.0f);
     if(gcSky.model_bins[0]){
         drawRectangle2D(gfx, 0, 0, (s32)(f32) gFramebufferWidth, (s32)(f32)gFramebufferHeight,0, 0, 0); //fill screen with black

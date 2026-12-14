@@ -595,6 +595,10 @@ bool recomp_apply_cpu_skinning(BKModelUnk28List *arg0, BKVertexList *arg1, AnimM
 }
 
 
+#ifdef BK_3DS
+bool bk3ds_model_past_cutoff(f32 distance, f32 size);
+#endif
+
 // @recomp Patched to set an initial matrix group for the draw.
 RECOMP_PATCH BKModelBin *modelRender_draw(Gfx **gfx, Mtx **mtx, f32 position[3], f32 rotation[3], f32 scale, f32*arg5, BKModelBin* model_bin){
     f32 camera_focus[3];
@@ -685,6 +689,13 @@ RECOMP_PATCH BKModelBin *modelRender_draw(Gfx **gfx, Mtx **mtx, f32 position[3],
         modelRender_reset();
         return 0;
     }
+#ifdef BK_3DS
+    // @recomp 3DS: the Level cut-off row's limit (culling_patches.c), as the game's own above.
+    if (bk3ds_model_past_cutoff(camera_focus_distance, spD0*scale)) {
+        modelRender_reset();
+        return 0;
+    }
+#endif
 
     // @recomp Record the frustum check result, but ignore it during this function to disable frustum culling.
     // It will get set before this function returns. 

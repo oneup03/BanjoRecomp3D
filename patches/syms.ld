@@ -60,3 +60,4 @@ recomp_get_low_models = 0x8F0000E0;
 recomp_get_stereo_separation = 0x8F0000E4;
 recomp_get_stereo_near_reach = 0x8F0000E8;
 recomp_release_image = 0x8F0000EC;
+recomp_get_level_cutoff = 0x8F0000F0;

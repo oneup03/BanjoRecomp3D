@@ -8,6 +8,7 @@
 - 3D depth now goes up to 300%.
 - Stop 'n' Swop: the six mystery eggs and the Ice Key can be collected without the sandcastle codes, and Banjo-Tooie for the 3DS picks up the blue and pink eggs and the Ice Key from this game's save.
 - A Models setting on the Game page: Low draws every character and object with its simplest model, near or far. It's on Low by default on an Old 3DS or 2DS.
+- A Level cut-off setting on the Game page: scenery, characters and objects past the distance you pick aren't drawn, fading into the sky first, for more speed in wide open places. It's at 6000 by default on an Old 3DS or 2DS, and Off on a New 3DS.
 - The game finds your ROM for you: if `BK.z64` is missing, it looks for the ROM under any name in the game's folder, `sdmc:/3ds/` and the SD card's root, and moves it into place. .v64 and .n64 ROMs are converted.
 - If the ROM won't work, the touch screen says why: another version (such as US 1.1), an archive that needs extracting, or a damaged or patched file.
 
@@ -16,7 +17,7 @@
 - Banjo's limbs glitching now and then with 60 interp., mostly when swimming or in the Talon Trot: it happened each time the game switched between his detailed and simple models. He's now always the detailed one, unless Models is set to Low.
 - Grey specks on the edges of some letters in dialogue and menus.
 - Mumbo's photos in the 100% ending: the lower half of each photo, and the hand holding it, were missing.
-- In 3D on a New 3DS, pieces of the level missing at one eye's edge, most of all at a high 3D depth.
+- In 3D, pieces of the level missing at one eye's edge, most of all at a high 3D depth.
 - White puzzle pieces in the transitions after looking at Mumbo's photos or playing the picture puzzles.
 - In 3D, the sun's lens flare hanging far out of the screen: it's now flat, at the screen's depth.
 - The game freezing for several seconds at a save when the SD card is slow.

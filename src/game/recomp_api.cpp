@@ -236,6 +236,11 @@ extern "C" void recomp_get_stereo_near_reach(uint8_t* rdram, recomp_context* ctx
     _return<float>(ctx, 0.0f);
 }
 
+// The 3DS build's Level cut-off row; the desktop draws the whole level.
+extern "C" void recomp_get_level_cutoff(uint8_t* rdram, recomp_context* ctx) {
+    _return<s32>(ctx, 0);
+}
+
 // The 3DS renderer's textures of the photos and puzzles (patches/picture_patches.c); nothing to do here.
 extern "C" void recomp_release_image(uint8_t* rdram, recomp_context* ctx) {
 }

@@ -59,6 +59,7 @@ int g_bk_fly_swim_invert = 2;           // Invert Y: the original game's
 int g_bk_bgm_volume = 100;              // percent
 int g_bk_particles = 0;                 // 0 full, 1 half, 2 quarter (an Old 3DS starts at quarter)
 int g_bk_low_models = 0;                // 0 full, 1 low (an Old 3DS starts at low)
+int g_bk_level_cutoff = 0;              // the game's units ahead of the camera, 0 off (an Old 3DS starts at 6000)
 
 extern "C" void recomp_update_inputs(uint8_t* rdram, recomp_context* ctx) {
     (void)rdram; (void)ctx;
@@ -212,6 +213,12 @@ extern "C" void recomp_get_low_models(uint8_t* rdram, recomp_context* ctx) {
     _return<s32>(ctx, g_bk_low_models != 0 ? 1 : 0);
 }
 
+// patches/culling_patches.c: the Level cut-off row.
+extern "C" void recomp_get_level_cutoff(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+    _return<s32>(ctx, g_bk_level_cutoff);
+}
+
 // patches/picture_patches.c: the photo's or puzzle's image is freed, and so is
 // its texture.
 extern "C" void recomp_release_image(uint8_t* rdram, recomp_context* ctx) {
@@ -219,21 +226,14 @@ extern "C" void recomp_release_image(uint8_t* rdram, recomp_context* ctx) {
     rt64_3ds::release_image((uint32_t)_arg<0, PTR(void)>(rdram, ctx) & 0x7FFFFF);
 }
 
-static bool on_new_3ds() {
-    static const bool new_3ds = [] { bool n = false; APT_CheckNew3DS(&n); return n; }();
-    return new_3ds;
-}
-
-// patches/culling_patches.c: the room the eyes need at the sides in 3D. None
-// on an Old 3DS: at a 3D depth of 300 it drew 12% more of the level, up to 35%
-// (1% at 50), for strips at one eye's edge.
+// patches/culling_patches.c: the room the eyes need at the sides in 3D.
 extern "C" void recomp_get_stereo_separation(uint8_t* rdram, recomp_context* ctx) {
     (void)rdram;
-    _return<float>(ctx, on_new_3ds() ? rt64_3ds::stereo_separation() : 0.0f);
+    _return<float>(ctx, rt64_3ds::stereo_separation());
 }
 extern "C" void recomp_get_stereo_near_reach(uint8_t* rdram, recomp_context* ctx) {
     (void)rdram;
-    _return<float>(ctx, on_new_3ds() ? rt64_3ds::stereo_near_reach() : 0.0f);
+    _return<float>(ctx, rt64_3ds::stereo_near_reach());
 }
 
 extern "C" void recomp_get_jinjo_saving_enabled(uint8_t* rdram, recomp_context* ctx) {

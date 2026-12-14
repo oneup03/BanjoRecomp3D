@@ -125,11 +125,11 @@ brightness.
 
 SELECT opens the settings on the bottom screen; changes are kept in
 `settings.ini`. Some built-in mods add buttons on the touch screen while
-they're on: see Mods. The Game page also holds Audio, Particles and Models
-(see Performance), Music volume and Note & Jinjo saving: Both by default, as on
-the desktop, so notes and jinjos you collect stay collected when you leave
-a world or lose a life; Off is the original game's rule. A change to it
-applies the next time you enter or leave a world.
+they're on: see Mods. The Game page also holds Audio, Particles, Models and
+Level cut-off (see Performance), Music volume and Note & Jinjo saving: Both
+by default, as on the desktop, so notes and jinjos you collect stay
+collected when you leave a world or lose a life; Off is the original game's
+rule. A change to it applies the next time you enter or leave a world.
 
 The HUD's counters are on the touch screen by default, over a gold
 jiggy-puzzle background, leaving the top screen to the game; the Game
@@ -208,7 +208,7 @@ running the .3dsx: the CIA asks an Old 3DS for 80 MB, enough to hold the
 it reads the ROM from the SD card as it needs it, and loads take a little
 longer; play itself isn't slowed by the reads. It starts at the game's own
 frame rate, as it can't afford the frames in between, with Particles at
-Quarter, Models at Low and Audio at Low priority.
+Quarter, Models at Low, Level cut-off at 6000 and Audio at Low priority.
 
 The Game page's **Audio** row sets how the sound shares the processor with
 the game. High priority, the New 3DS's default, interrupts the game whenever
@@ -218,15 +218,23 @@ music can run a little slow or crackle. Off turns the sound off.
 
 To make it run on the 3DS, this build keeps a few things the desktop build
 turns off. The game's own culling stays on and far objects use their
-low-detail models, as on the N64. The Game page's **Models**
-row sets how: Full (the New 3DS's default) goes by distance, but keeps Banjo
-himself at his most detailed; Low (the Old 3DS's default) draws every
-character and object with its simplest model, near or far. The Game page's **Particles** row (Full,
-Half, Quarter) thins the sparkles, dust and smoke: each particle costs a
-draw (a jiggy's sparkles were 225 of one frame's 360 draws), which an Old
-3DS can't afford by the hundred. Half divides every burst by two and halves
-the steady emitters' rate; nothing is switched off, since effects end when
-their particles run out.
+low-detail models, as on the N64. Three rows on the Game page set how much
+is drawn:
+
+- **Models**: Full (the New 3DS's default) goes by distance, but keeps Banjo
+  himself at his most detailed; Low (the Old 3DS's default) draws every
+  character and object with its simplest model, near or far.
+- **Level cut-off** (the Old 3DS's default is 6000, the New 3DS's Off) stops
+  drawing the level, characters and objects past a distance, fading them
+  into the sky before it: the smaller the number, the less there is to draw
+  and the shorter the view. It saves the most in wide open places and little
+  indoors. 6000 fades the far walls of Spiral Mountain; from 4000 down the
+  view is plainly short. The story's cutscenes always keep the whole view.
+- **Particles** (Full, Half, Quarter) thins the sparkles, dust and smoke:
+  each particle costs a draw (a jiggy's sparkles were 225 of one frame's 360
+  draws), which an Old 3DS can't afford by the hundred. Half divides every
+  burst by two and halves the steady emitters' rate; nothing is switched
+  off, since effects end when their particles run out.
 
 The HUD on the touch screen costs a little to draw. Setting the Game page's
 **HUD** row to Top screen may run a little better, as the touch screen then

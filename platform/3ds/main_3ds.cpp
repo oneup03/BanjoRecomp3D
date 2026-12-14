@@ -135,6 +135,9 @@ const MenuOption kOptions[] = {
     // Low: every model but the levels' own at the simplest of its levels of
     // detail, whatever the distance (patches/lod_patches.c).
     { "models", "Models", 0, 1, &g_bk_low_models, kModelNames, nullptr, PageGame },
+    // Neither the level nor its objects drawn past it, a fade hiding the edge
+    // (patches/culling_patches.c; Banjo-Tooie's row).
+    { "level_cutoff", "Level cut-off", 0, 15000, &g_bk_level_cutoff, nullptr, nullptr, PageGame, 500, nullptr, "Off", false, 2000 },
 };
 
 // Built-in mods left out of the game modes (and off their Mods page): Exit
@@ -174,6 +177,8 @@ const MenuDefault kDefaults[] = {
     { "particles", 2, MenuDefault::Old3dsOnly },
     // The simplest models on an Old 3DS (the Models row).
     { "models", 1, MenuDefault::Old3dsOnly },
+    // The level cut off at this distance on an Old 3DS (the Level cut-off row).
+    { "level_cutoff", 6000, MenuDefault::Old3dsOnly },
 };
 
 RspUcodeFunc* get_rsp_microcode(const OSTask* task) {

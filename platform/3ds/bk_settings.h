@@ -23,5 +23,8 @@ extern int g_bk_bgm_volume;
 extern int g_bk_particles;
 // Models: 0 full (by distance, Banjo at his most detailed), 1 low.
 extern int g_bk_low_models;
+// Level cut-off: how far ahead the level and its objects are drawn, in the
+// game's units, 0 off.
+extern int g_bk_level_cutoff;
 
 #endif

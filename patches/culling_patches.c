@@ -82,6 +82,89 @@ typedef struct {
     s16 unk14;
 }GeoCmdD;
 
+#ifdef BK_3DS
+// ---- the Level cut-off row: for speed, what is farther ahead of the camera than it isn't drawn. The big levels are
+// 60 to 225 boxes some 1000 to 2000 units wide; the other models go by their distance, as the game's own far limit has
+// them (modelRender_draw). The world fades into what is behind it before that, so nothing is seen to go.
+#include "rt64_3ds_gbi.h"
+
+DECLARE_FUNC(s32, recomp_get_level_cutoff);
+extern s32 getGameMode(void);
+extern enum map_e map_get(void);
+extern f32 sViewportLookVector[3];
+extern s32 cur_drawn_model_is_map;
+
+static f32 bk3ds_cutoff = 0.0f;     // this frame's, 0 none
+
+// The cutscenes' own maps, with views of a whole level.
+static bool bk3ds_cutscene_map(void) {
+    switch (map_get()) {
+    case MAP_1E_CS_START_NINTENDO:
+    case MAP_1F_CS_START_RAREWARE:
+    case MAP_20_CS_END_NOT_100:
+    case MAP_7B_CS_INTRO_GL_DINGPOT_1:
+    case MAP_7C_CS_INTRO_BANJOS_HOUSE_1:
+    case MAP_7D_CS_SPIRAL_MOUNTAIN_1:
+    case MAP_7E_CS_SPIRAL_MOUNTAIN_2:
+    case MAP_81_CS_INTRO_GL_DINGPOT_2:
+    case MAP_82_CS_ENTERING_GL_MACHINE_ROOM:
+    case MAP_83_CS_GAME_OVER_MACHINE_ROOM:
+    case MAP_84_CS_UNUSED_MACHINE_ROOM:
+    case MAP_85_CS_SPIRAL_MOUNTAIN_3:
+    case MAP_86_CS_SPIRAL_MOUNTAIN_4:
+    case MAP_87_CS_SPIRAL_MOUNTAIN_5:
+    case MAP_88_CS_SPIRAL_MOUNTAIN_6:
+    case MAP_89_CS_INTRO_BANJOS_HOUSE_2:
+    case MAP_8A_CS_INTRO_BANJOS_HOUSE_3:
+    case MAP_94_CS_INTRO_SPIRAL_7:
+    case MAP_95_CS_END_ALL_100:
+    case MAP_96_CS_END_BEACH_1:
+    case MAP_97_CS_END_BEACH_2:
+    case MAP_98_CS_END_SPIRAL_MOUNTAIN_1:
+    case MAP_99_CS_END_SPIRAL_MOUNTAIN_2:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+// From the sky's draw, which a frame's scene starts with: the frame's cut-off, and the fade from 55% of the way to it
+// until 95% (Banjo-Tooie's), in the projection's w, half the distance. Not for the photos and puzzles, whose level is
+// drawn into a picture that doesn't fade.
+void bk3ds_cutoff_frame(Gfx **gfx) {
+    s32 mode = getGameMode();
+    bk3ds_cutoff = 0.0f;
+    if (mode == GAME_MODE_8_BOTTLES_BONUS || mode == GAME_MODE_A_SNS_PICTURE || bk3ds_cutscene_map()) {
+        return;
+    }
+    bk3ds_cutoff = (f32)recomp_get_level_cutoff();
+    if (bk3ds_cutoff > 0.0f) {
+        gEX3DSFog(*gfx, (u32)(bk3ds_cutoff * 0.55f * 0.5f), (u32)(bk3ds_cutoff * 0.95f * 0.5f));
+        *gfx += 2;
+    }
+}
+
+// Whether a box of the level lies wholly past the cut-off, along the view as the fade counts distance.
+static bool bk3ds_box_past_cutoff(f32 min[3], f32 max[3]) {
+    f32 ahead = 0.0f;
+    s32 i;
+    if (bk3ds_cutoff <= 0.0f || !cur_drawn_model_is_map) {
+        return FALSE;
+    }
+    for (i = 0; i < 3; i++) {
+        ahead += sViewportLookVector[i] * ((sViewportLookVector[i] >= 0.0f ? min[i] : max[i]) - sViewportPosition[i]);
+    }
+    return ahead > bk3ds_cutoff;
+}
+
+// Whether another model is past it, by its distance from the camera less its size (modelRender_draw). Not in the
+// demos, whose play depends on what is drawn.
+bool bk3ds_model_past_cutoff(f32 distance, f32 size) {
+    return bk3ds_cutoff > 0.0f && !cur_drawn_model_is_map && distance - size > bk3ds_cutoff &&
+        !recomp_in_demo_playback_game_mode();
+}
+#endif
+
 void func_80339124(Gfx **, Mtx **, BKGeoList *);
 
 // @recomp Patched to disable culling in model rendering.
@@ -98,7 +181,7 @@ RECOMP_PATCH void func_80338DCC(Gfx ** gfx, Mtx ** mtx, void *arg2){
         sp20[0] = (f32)cmd->unkE[0] * modelRenderScale;
         sp20[1] = (f32)cmd->unkE[1] * modelRenderScale;
         sp20[2] = (f32)cmd->unkE[2] * modelRenderScale;
-        if(viewport_isBoundingBoxInFrustum(sp2C, sp20)){
+        if(viewport_isBoundingBoxInFrustum(sp2C, sp20) && !bk3ds_box_past_cutoff(sp2C, sp20)){
             func_80339124(gfx, mtx, (BKGeoList*)((s32)cmd + cmd->unk14));
         }
     }
